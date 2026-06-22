@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản Trị Danh Mục Đầu Tư – Upstream Oil & Gas | PVEP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700;800&family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0A2A4A;
+  --blue:#0083C7;
+  --green:#00B050;
+  --navy2:#0D3560;
+  --blue2:#006DAA;
+  --teal:#00A8A8;
+  --gold:#F5A623;
+  --red:#E04040;
+  --light:#EAF4FB;
+  --muted:rgba(255,255,255,0.65);
+  --border:rgba(255,255,255,0.12);
+  --nav-w:264px;
+  --slide-gap:0px;
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Be Vietnam Pro',system-ui,sans-serif;
+  background:var(--navy);
+  color:#fff;
+  overflow-x:hidden;
+}
+
+/* ─── NAV ─── */
+#nav{
+  position:fixed;top:0;left:0;
+  width:var(--nav-w);height:100dvh;
+  background:rgba(8,22,40,0.96);
+  backdrop-filter:blur(16px);
+  border-right:1px solid var(--border);
+  z-index:100;
+  display:flex;flex-direction:column;
+  padding:28px 0 20px;
+  overflow-y:auto;
+}
+#nav-logo{
+  padding:0 22px 24px;
+  border-bottom:1px solid var(--border);
+  margin-bottom:8px;
+}
+#nav-logo .org{font-family:'Sora',sans-serif;font-size:clamp(14px,1.8vw,17px);font-weight:700;color:#fff;letter-spacing:.04em}
+#nav-logo .sub{font-size:11px;color:var(--muted);margin-top:3px;line-height:1.4}
+#nav-list{list-style:none;flex:1;padding:0 10px}
+#nav-list li{margin-bottom:2px}
+#nav-list li a{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 12px;border-radius:8px;
+  text-decoration:none;color:rgba(255,255,255,0.55);
+  font-size:12.5px;font-weight:500;line-height:1.3;
+  transition:all .2s;
+  cursor:pointer;
+}
+#nav-list li a .num{
+  min-width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:700;
+  background:rgba(255,255,255,0.08);
+  color:rgba(255,255,255,0.4);
+  flex-shrink:0;
+  transition:all .2s;
+}
+#nav-list li a:hover{background:rgba(0,131,199,0.15);color:#fff}
+#nav-list li a:hover .num{background:rgba(0,131,199,0.3);color:#fff}
+#nav-list li a.active{background:rgba(0,131,199,0.22);color:#fff}
+#nav-list li a.active .num{background:var(--blue);color:#fff}
+#nav-progress{height:3px;background:rgba(255,255,255,0.08);margin:16px 22px 0;border-radius:2px}
+#nav-progress-bar{height:100%;background:linear-gradient(90deg,var(--blue),var(--green));border-radius:2px;transition:width .3s}
+
+/* ─── SLIDES CONTAINER ─── */
+#slides-wrap{
+  margin-left:var(--nav-w);
+  height:100dvh;
+  overflow-y:scroll;
+  scroll-snap-type:y mandatory;
+  scroll-behavior:smooth;
+}
+.slide{
+  height:100dvh;
+  scroll-snap-align:start;
+  position:relative;
+  overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ─── ANIMATED BG ─── */
+.slide-bg{
+  position:absolute;inset:0;
+  background:var(--navy);
+  z-index:0;
+}
+.orb{
+  position:absolute;border-radius:50%;
+  filter:blur(80px);
+  opacity:0;
+  transition:opacity 1s;
+  pointer-events:none;
+}
+.slide.visible .orb{opacity:1}
+.orb1{width:520px;height:520px;background:radial-gradient(circle,rgba(0,131,199,0.25),transparent 70%);top:-120px;right:-100px;animation:orbFloat1 12s ease-in-out infinite}
+.orb2{width:400px;height:400px;background:radial-gradient(circle,rgba(0,176,80,0.18),transparent 70%);bottom:-80px;left:-80px;animation:orbFloat2 15s ease-in-out infinite}
+.orb3{width:300px;height:300px;background:radial-gradient(circle,rgba(10,42,74,0.6),transparent 70%);top:40%;left:40%;animation:orbFloat3 18s ease-in-out infinite}
+@keyframes orbFloat1{0%,100%{transform:translate(0,0)}50%{transform:translate(-30px,25px)}}
+@keyframes orbFloat2{0%,100%{transform:translate(0,0)}50%{transform:translate(25px,-30px)}}
+@keyframes orbFloat3{0%,100%{transform:translate(0,0)}33%{transform:translate(20px,-20px)}66%{transform:translate(-20px,20px)}}
+
+/* Ken Burns */
+.kb-img{
+  position:absolute;inset:0;
+  background-size:cover;background-position:center;
+  opacity:.08;
+  animation:kenBurns 20s ease-in-out infinite alternate;
+}
+@keyframes kenBurns{0%{transform:scale(1) translate(0,0)}100%{transform:scale(1.08) translate(-2%,-1%)}}
+
+/* Grid lines decoration */
+.slide-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);
+  background-size:60px 60px;
+  z-index:0;
+}
+
+/* ─── SLIDE CONTENT ─── */
+.slide-content{
+  position:relative;z-index:10;
+  width:100%;
+  padding:clamp(28px,4vw,60px) clamp(28px,5vw,72px);
+  max-width:1100px;
+}
+
+/* ─── REVEAL ANIMATIONS ─── */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1)}
+.reveal.d1{transition-delay:.1s}.reveal.d2{transition-delay:.22s}.reveal.d3{transition-delay:.34s}
+.reveal.d4{transition-delay:.46s}.reveal.d5{transition-delay:.58s}.reveal.d6{transition-delay:.7s}
+.reveal.d7{transition-delay:.82s}.reveal.d8{transition-delay:.94s}
+.slide.visible .reveal{opacity:1;transform:translateY(0)}
+
+/* ─── TYPOGRAPHY ─── */
+.eyebrow{
+  font-family:'Sora',sans-serif;font-size:clamp(10px,1.1vw,12px);
+  font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--blue);margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'';width:24px;height:2px;background:var(--blue);flex-shrink:0}
+h1.hero-title{
+  font-family:'Sora',sans-serif;
+  font-size:clamp(32px,5.5vw,72px);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-.02em;
+}
+h2.slide-title{
+  font-family:'Sora',sans-serif;
+  font-size:clamp(24px,3.8vw,52px);
+  font-weight:700;line-height:1.12;
+  letter-spacing:-.015em;
+}
+h3.section-title{
+  font-family:'Sora',sans-serif;
+  font-size:clamp(18px,2.4vw,32px);
+  font-weight:600;line-height:1.2;
+}
+.lead{font-size:clamp(14px,1.5vw,18px);line-height:1.7;color:var(--muted);font-weight:400}
+.caption{font-size:clamp(11px,1vw,13px);color:rgba(255,255,255,0.45);line-height:1.5}
+
+/* highlight spans */
+.hl-blue{color:var(--blue)}
+.hl-green{color:var(--green)}
+.hl-gold{color:var(--gold)}
+.hl-red{color:var(--red)}
+
+/* ─── METRIC CARD ─── */
+.metric-grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-top:28px}
+.metric-card{
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px 22px;
+  position:relative;overflow:hidden;
+}
+.metric-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--accent,var(--blue));
+  border-radius:3px 3px 0 0;
+}
+.metric-card.green::before{--accent:var(--green)}
+.metric-card.gold::before{--accent:var(--gold)}
+.metric-card.teal::before{--accent:var(--teal)}
+.metric-card.red::before{--accent:var(--red)}
+.metric-label{font-size:11.5px;color:var(--muted);font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px}
+.metric-val{font-family:'Sora',sans-serif;font-size:clamp(22px,3vw,36px);font-weight:700;line-height:1}
+.metric-sub{font-size:11px;color:rgba(255,255,255,0.4);margin-top:6px}
+.metric-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  font-size:11px;font-weight:600;
+  padding:3px 8px;border-radius:20px;margin-top:8px;
+}
+.badge-up{background:rgba(0,176,80,0.2);color:#4DD98A}
+.badge-dn{background:rgba(224,64,64,0.2);color:#FF7070}
+
+/* ─── TABLE ─── */
+.data-table{width:100%;border-collapse:collapse;font-size:clamp(12px,1.2vw,14px)}
+.data-table th{
+  padding:10px 14px;text-align:left;
+  background:rgba(0,131,199,0.15);
+  font-family:'Sora',sans-serif;font-size:11px;font-weight:600;
+  letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,0.7);
+  border-bottom:1px solid var(--border);
+}
+.data-table td{padding:11px 14px;border-bottom:1px solid rgba(255,255,255,0.06);color:rgba(255,255,255,0.85);vertical-align:middle}
+.data-table tr:last-child td{border-bottom:none}
+.data-table tr:hover td{background:rgba(255,255,255,0.03)}
+.data-table .tag{
+  display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;
+}
+.tag-dev{background:rgba(0,131,199,0.2);color:#5BC4FF}
+.tag-prod{background:rgba(0,176,80,0.2);color:#4DD98A}
+.tag-expl{background:rgba(245,166,35,0.2);color:#F5C842}
+.tag-risk{background:rgba(224,64,64,0.2);color:#FF7070}
+
+/* ─── BAR CHART ─── */
+.bar-chart{margin-top:24px}
+.bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.bar-label{width:160px;font-size:12.5px;color:var(--muted);flex-shrink:0;text-align:right}
+.bar-track{flex:1;height:10px;background:rgba(255,255,255,0.08);border-radius:5px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;width:0;transition:width 1.2s cubic-bezier(.22,1,.36,1)}
+.slide.visible .bar-fill{width:var(--w)}
+.bar-val{width:60px;font-size:12.5px;font-weight:600;color:#fff;font-family:'Sora',sans-serif}
+
+/* ─── PIE / DONUT (SVG) ─── */
+.donut-wrap{display:flex;align-items:center;gap:32px;margin-top:24px;flex-wrap:wrap}
+.donut-legend{flex:1;min-width:200px}
+.legend-item{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.legend-name{font-size:13px;color:var(--muted);flex:1}
+.legend-pct{font-size:13px;font-weight:600;font-family:'Sora',sans-serif}
+
+/* ─── TIMELINE ─── */
+.timeline{position:relative;padding-left:32px;margin-top:24px}
+.timeline::before{content:'';position:absolute;left:8px;top:4px;bottom:4px;width:2px;background:linear-gradient(var(--blue),var(--green));border-radius:2px}
+.tl-item{position:relative;margin-bottom:24px}
+.tl-item::before{content:'';position:absolute;left:-28px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--navy);z-index:1}
+.tl-item.done::before{background:var(--green);border-color:var(--green)}
+.tl-year{font-family:'Sora',sans-serif;font-size:12px;font-weight:700;color:var(--blue);letter-spacing:.06em;margin-bottom:4px}
+.tl-text{font-size:13.5px;color:rgba(255,255,255,0.8);line-height:1.5}
+
+/* ─── ICON BOX ─── */
+.icon-boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:28px}
+.icon-box{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:22px 20px;
+}
+.icon-box .ico{
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;margin-bottom:14px;
+  background:rgba(0,131,199,0.15);
+}
+.icon-box .ico.green-ico{background:rgba(0,176,80,0.15)}
+.icon-box .ico.gold-ico{background:rgba(245,166,35,0.15)}
+.icon-box .ico.red-ico{background:rgba(224,64,64,0.15)}
+.icon-box h4{font-family:'Sora',sans-serif;font-size:14px;font-weight:600;margin-bottom:8px}
+.icon-box p{font-size:12.5px;color:var(--muted);line-height:1.6}
+
+/* ─── TWO-COL ─── */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:720px){.two-col{grid-template-columns:1fr}}
+
+/* ─── DIVIDER ─── */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* ─── FINAL SLIDE CTA ─── */
+.cta-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--blue);color:#fff;
+  padding:14px 28px;border-radius:50px;
+  font-family:'Sora',sans-serif;font-size:14px;font-weight:700;
+  text-decoration:none;margin-top:32px;
+  border:none;cursor:pointer;
+  box-shadow:0 4px 24px rgba(0,131,199,0.35);
+  transition:transform .2s,box-shadow .2s;
+}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,131,199,0.5)}
+.cta-btn.outline{background:transparent;border:1.5px solid var(--border);box-shadow:none}
+.cta-btn.outline:hover{background:rgba(255,255,255,0.05)}
+
+/* ─── SLIDE 1 HERO ─── */
+#s1 .hero-grid{
+  display:grid;grid-template-columns:1fr auto;gap:40px;align-items:center;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(0,131,199,0.15);border:1px solid rgba(0,131,199,0.3);
+  border-radius:50px;padding:7px 16px;
+  font-size:12px;font-weight:600;color:var(--blue);
+  margin-bottom:20px;
+}
+.hero-stat-box{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:16px;padding:28px 24px;
+  min-width:220px;
+}
+.hero-stat-item{margin-bottom:20px}
+.hero-stat-item:last-child{margin-bottom:0}
+.hero-stat-n{font-family:'Sora',sans-serif;font-size:28px;font-weight:800}
+.hero-stat-l{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* ─── LOGO SVG ─── */
+.pvep-logo-nav svg{display:block;width:auto;height:44px}
+.slide-logo{
+  position:absolute;bottom:22px;right:28px;z-index:20;
+  opacity:0;transition:opacity .6s .5s;
+}
+.slide.visible .slide-logo{opacity:1}
+.slide-logo svg{height:36px;width:auto}
+
+/* ─── RESPONSIVE NAV TOGGLE ─── */
+#nav-toggle{
+  display:none;position:fixed;top:12px;left:12px;z-index:200;
+  background:rgba(8,22,40,0.9);border:1px solid var(--border);
+  border-radius:8px;width:36px;height:36px;
+  align-items:center;justify-content:center;
+  font-size:18px;cursor:pointer;color:#fff;
+}
+@media(max-width:900px){
+  :root{--nav-w:0px}
+  #nav{transform:translateX(-264px);transition:transform .3s;width:264px}
+  #nav.open{transform:translateX(0);--nav-w:264px}
+  #slides-wrap{margin-left:0}
+  #nav-toggle{display:flex}
+}
+</style>
+</head>
+<body>
+
+<button id="nav-toggle" aria-label="Menu" onclick="document.getElementById('nav').classList.toggle('open')">☰</button>
+
+<!-- NAV -->
+<nav id="nav" aria-label="Điều hướng slide">
+  <div id="nav-logo">
+    <div class="pvep-logo-nav">
+      <svg viewBox="0 0 200 52" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PVEP – PetroVietnam Exploration Production">
+        <!-- PV star/flame emblem -->
+        <g>
+          <!-- Outer ring arc -->
+          <circle cx="24" cy="26" r="20" fill="none" stroke="#0083C7" stroke-width="1.5" opacity=".5"/>
+          <!-- Flame shape -->
+          <path d="M24 10 C20 16,14 20,16 26 C17 30,20 33,24 34 C28 33,31 30,32 26 C34 20,28 16,24 10Z" fill="#0083C7" opacity=".9"/>
+          <path d="M24 16 C22 20,19 22,20 26 C21 28,22 30,24 31 C26 30,27 28,28 26 C29 22,26 20,24 16Z" fill="#00B050" opacity=".95"/>
+          <path d="M24 20 C23 22,22 24,23 26 C23.5 27.5,24 28,24 28 C24 28,24.5 27.5,25 26 C26 24,25 22,24 20Z" fill="#fff" opacity=".9"/>
+        </g>
+        <!-- PVEP wordmark -->
+        <text x="50" y="20" font-family="'Sora',sans-serif" font-size="15" font-weight="700" fill="#ffffff" letter-spacing="1">PVEP</text>
+        <!-- Petrovietnam sub -->
+        <text x="50" y="33" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="9" font-weight="400" fill="rgba(255,255,255,0.55)" letter-spacing=".5">PetroVietnam E&amp;P</text>
+        <!-- Separator line -->
+        <line x1="50" y1="38" x2="190" y2="38" stroke="rgba(255,255,255,0.15)" stroke-width=".5"/>
+        <text x="50" y="48" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8.5" font-weight="400" fill="rgba(255,255,255,0.4)">Báo cáo Thường niên 2024</text>
+      </svg>
+    </div>
+  </div>
+  <ul id="nav-list">
+    <li><a href="#s1" class="nav-link active"><span class="num">01</span>Tổng quan Danh mục</a></li>
+    <li><a href="#s2" class="nav-link"><span class="num">02</span>Phân bổ Địa lý</a></li>
+    <li><a href="#s3" class="nav-link"><span class="num">03</span>Trữ lượng & Sản lượng</a></li>
+    <li><a href="#s4" class="nav-link"><span class="num">04</span>Danh mục Dự án</a></li>
+    <li><a href="#s5" class="nav-link"><span class="num">05</span>Hiệu quả Tài chính</a></li>
+    <li><a href="#s6" class="nav-link"><span class="num">06</span>Phân tích Rủi ro</a></li>
+    <li><a href="#s7" class="nav-link"><span class="num">07</span>Đầu tư & Vốn</a></li>
+    <li><a href="#s8" class="nav-link"><span class="num">08</span>Chiến lược Tăng trưởng</a></li>
+    <li><a href="#s9" class="nav-link"><span class="num">09</span>Lộ trình Phát triển</a></li>
+    <li><a href="#s10" class="nav-link"><span class="num">10</span>Kết luận & Khuyến nghị</a></li>
+  </ul>
+  <div id="nav-progress"><div id="nav-progress-bar" style="width:10%"></div></div>
+</nav>
+
+<!-- SLIDES -->
+<main id="slides-wrap">
+
+<!-- ══ SLIDE 1: HERO ══ -->
+<section class="slide" id="s1">
+  <div class="slide-bg">
+    <div class="slide-grid"></div>
+    <div class="kb-img" style="background-image:url('https://images.unsplash.com/photo-1518709268805-4e9042af9f23?w=1400&q=60')"></div>
+    <div class="orb orb1"></div><div class="orb orb2"></div><div class="orb orb3"></div>
+  </div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-badge reveal d1">⬛ Họp Thường niên 2024 · Upstream Division</div>
+        <h1 class="hero-title reveal d2">Quản trị<br><span class="hl-blue">Danh mục</span><br>Đầu tư<br><span class="hl-green">Upstream</span></h1>
+        <p class="lead reveal d3" style="max-width:520px;margin-top:20px">Đánh giá toàn diện danh mục thăm dò – khai thác dầu khí, định hướng tối ưu hóa vốn và chiến lược mở rộng giai đoạn 2024–2030.</p>
+        <div class="reveal d4" style="margin-top:28px;display:flex;gap:12px;flex-wrap:wrap">
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green);display:inline-block"></span>Dữ liệu cập nhật Q3/2024</div>
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px"><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block"></span>Báo cáo Nội bộ – Bảo mật</div>
+        </div>
+      </div>
+      <div class="reveal d3">
+        <div class="hero-stat-box">
+          <div class="hero-stat-item">
+            <div class="hero-stat-n hl-blue">24</div>
+            <div class="hero-stat-l">Dự án Upstream đang hoạt động</div>
+          </div>
+          <div class="divider"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-n hl-green">12</div>
+            <div class="hero-stat-l">Quốc gia – khu vực</div>
+          </div>
+          <div class="divider"></div>
+          <div class="hero-stat-item">
+            <div class="hero-stat-n" style="color:var(--gold)">2P: 312</div>
+            <div class="hero-stat-l">Triệu thùng dầu quy đổi</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 2: PHÂN BỐ ĐỊA LÝ ══ -->
+<section class="slide" id="s2">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 02 · Địa lý</div>
+    <h2 class="slide-title reveal d2">Phân bổ Danh mục<br>theo <span class="hl-blue">Khu vực Địa lý</span></h2>
+    <div class="two-col" style="margin-top:32px">
+      <div>
+        <div class="bar-chart reveal d3">
+          <div class="bar-row"><div class="bar-label">Việt Nam</div><div class="bar-track"><div class="bar-fill" style="--w:72%;background:linear-gradient(90deg,var(--blue),#0097E8)"></div></div><div class="bar-val">72%</div></div>
+          <div class="bar-row"><div class="bar-label">Malaysia</div><div class="bar-track"><div class="bar-fill" style="--w:9%;background:linear-gradient(90deg,var(--green),#00D060)"></div></div><div class="bar-val">9%</div></div>
+          <div class="bar-row"><div class="bar-label">Algeria</div><div class="bar-track"><div class="bar-fill" style="--w:7%;background:linear-gradient(90deg,var(--teal),#00C8C8)"></div></div><div class="bar-val">7%</div></div>
+          <div class="bar-row"><div class="bar-label">Cuba</div><div class="bar-track"><div class="bar-fill" style="--w:5%;background:linear-gradient(90deg,var(--gold),#FFC53D)"></div></div><div class="bar-val">5%</div></div>
+          <div class="bar-row"><div class="bar-label">Các khu vực khác</div><div class="bar-track"><div class="bar-fill" style="--w:7%;background:linear-gradient(90deg,rgba(255,255,255,0.3),rgba(255,255,255,0.15))"></div></div><div class="bar-val">7%</div></div>
+        </div>
+        <p class="caption reveal d4" style="margin-top:16px">Tỷ trọng theo Giá trị tài sản ròng (NAV) – Ước tính nội bộ Q3/2024</p>
+      </div>
+      <div class="reveal d4">
+        <div class="icon-boxes" style="grid-template-columns:1fr">
+          <div class="icon-box">
+            <div class="ico">🇻🇳</div>
+            <h4>Việt Nam – Cốt lõi</h4>
+            <p>17 lô dầu khí tại thềm lục địa. Trọng tâm: Lô B – 48/95, PM3 CAA và các lô tại bể Cửu Long.</p>
+          </div>
+          <div class="icon-box">
+            <div class="ico green-ico">🌍</div>
+            <h4>Quốc tế – Tăng trưởng</h4>
+            <p>7 dự án tại 4 quốc gia. Tập trung tối ưu hóa sản lượng tại Malaysia và Algeria trong giai đoạn 2025–2026.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 3: TRỮ LƯỢNG & SẢN LƯỢNG ══ -->
+<section class="slide" id="s3">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 03 · Trữ lượng & Sản lượng</div>
+    <h2 class="slide-title reveal d2">Trữ lượng <span class="hl-green">2P/3P</span> &<br>Sản lượng Khai thác</h2>
+    <div class="metric-grid reveal d3" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+      <div class="metric-card">
+        <div class="metric-label">Trữ lượng 2P</div>
+        <div class="metric-val">312 <span style="font-size:16px">MMboe</span></div>
+        <div class="metric-sub">Dầu + Condensate + Khí quy đổi</div>
+        <div class="metric-badge badge-up">▲ +4.2% YoY</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">Trữ lượng 3P</div>
+        <div class="metric-val">487 <span style="font-size:16px">MMboe</span></div>
+        <div class="metric-sub">Bao gồm tiềm năng mở rộng</div>
+        <div class="metric-badge badge-up">▲ +6.8% YoY</div>
+      </div>
+      <div class="metric-card gold">
+        <div class="metric-label">Sản lượng 2024</div>
+        <div class="metric-val">38,500 <span style="font-size:14px">boe/ngày</span></div>
+        <div class="metric-sub">Kế hoạch: 40,000 boe/ngày</div>
+        <div class="metric-badge badge-dn">▼ −3.8% vs KH</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-label">Tỷ lệ thay thế TL</div>
+        <div class="metric-val">127<span style="font-size:16px">%</span></div>
+        <div class="metric-sub">Reserve Replacement Ratio</div>
+        <div class="metric-badge badge-up">▲ Vượt kế hoạch</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">R/P Ratio</div>
+        <div class="metric-val">22 <span style="font-size:16px">năm</span></div>
+        <div class="metric-sub">Thời gian khai thác còn lại (2P)</div>
+        <div class="metric-badge badge-up">✓ Bền vững</div>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:28px">
+      <div class="divider"></div>
+      <p class="lead" style="font-size:14px">Phân loại theo sản phẩm: <span class="hl-blue">Dầu thô 58%</span> · <span class="hl-green">Khí thiên nhiên 31%</span> · <span style="color:var(--gold)">Condensate 11%</span></p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 4: DANH MỤC DỰ ÁN ══ -->
+<section class="slide" id="s4">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 04 · Danh mục Dự án</div>
+    <h2 class="slide-title reveal d2">Danh mục <span class="hl-blue">24 Dự án</span><br>Upstream Trọng điểm</h2>
+    <div class="reveal d3" style="margin-top:24px;overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dự án / Lô</th>
+            <th>Khu vực</th>
+            <th>Giai đoạn</th>
+            <th>Sản lượng (boe/ngày)</th>
+            <th>Phần trăm góp vốn</th>
+            <th>IRR ước tính</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><strong>Lô B – 48/95</strong></td><td>Vịnh Thái Lan</td><td><span class="tag tag-dev">Phát triển</span></td><td>8,200</td><td>31.5%</td><td class="hl-green">18.4%</td></tr>
+          <tr><td><strong>PM3 CAA</strong></td><td>Malaysia</td><td><span class="tag tag-prod">Khai thác</span></td><td>6,400</td><td>40.0%</td><td class="hl-green">22.1%</td></tr>
+          <tr><td><strong>Lô 01&02/10</strong></td><td>Cửu Long, VN</td><td><span class="tag tag-prod">Khai thác</span></td><td>5,800</td><td>25.0%</td><td class="hl-green">19.7%</td></tr>
+          <tr><td><strong>Lô 05-1a</strong></td><td>Nam Côn Sơn</td><td><span class="tag tag-prod">Khai thác</span></td><td>4,200</td><td>30.0%</td><td style="color:var(--gold)">13.2%</td></tr>
+          <tr><td><strong>Stah / Bir Seba</strong></td><td>Algeria</td><td><span class="tag tag-prod">Khai thác</span></td><td>3,900</td><td>49.0%</td><td style="color:var(--gold)">14.8%</td></tr>
+          <tr><td><strong>Lô 11-2</strong></td><td>Cửu Long, VN</td><td><span class="tag tag-dev">Phát triển</span></td><td>2,100</td><td>22.5%</td><td class="hl-green">16.9%</td></tr>
+          <tr><td><strong>Cuba – Lô 36</strong></td><td>Vùng biển Cuba</td><td><span class="tag tag-expl">Thăm dò</span></td><td>—</td><td>50.0%</td><td class="hl-blue">Tiềm năng cao</td></tr>
+          <tr><td><strong>Lô 433a & 416b</strong></td><td>Algeria</td><td><span class="tag tag-expl">Thăm dò</span></td><td>—</td><td>35.0%</td><td class="hl-blue">Đang đánh giá</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="caption reveal d4" style="margin-top:12px">(*) IRR danh nghĩa, giả định giá dầu cơ sở 80 USD/thùng · Số liệu nội bộ – chưa kiểm toán</p>
+  </div>
+</section>
+
+<!-- ══ SLIDE 5: HIỆU QUẢ TÀI CHÍNH ══ -->
+<section class="slide" id="s5">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 05 · Tài chính</div>
+    <h2 class="slide-title reveal d2">Hiệu quả <span class="hl-green">Tài chính</span><br>Toàn Danh mục</h2>
+    <div class="metric-grid reveal d3" style="margin-top:28px">
+      <div class="metric-card">
+        <div class="metric-label">Doanh thu Upstream</div>
+        <div class="metric-val hl-green">$1.24 <span style="font-size:16px">tỷ</span></div>
+        <div class="metric-sub">Năm tài chính 2023</div>
+        <div class="metric-badge badge-up">▲ +11.3% YoY</div>
+      </div>
+      <div class="metric-card green">
+        <div class="metric-label">EBITDAX</div>
+        <div class="metric-val">$680 <span style="font-size:16px">tr</span></div>
+        <div class="metric-sub">Biên EBITDAX: 54.8%</div>
+        <div class="metric-badge badge-up">▲ Tốt hơn ngành</div>
+      </div>
+      <div class="metric-card gold">
+        <div class="metric-label">Chi phí khai thác</div>
+        <div class="metric-val">$14.2 <span style="font-size:16px">/boe</span></div>
+        <div class="metric-sub">Opex trung bình toàn danh mục</div>
+        <div class="metric-badge badge-up">▼ −5.1% YoY</div>
+      </div>
+      <div class="metric-card teal">
+        <div class="metric-label">F&D Cost</div>
+        <div class="metric-val">$8.7 <span style="font-size:16px">/boe</span></div>
+        <div class="metric-sub">Finding & Development, 3Y avg</div>
+        <div class="metric-badge badge-up">✓ Hiệu quả cao</div>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:28px">
+      <div class="bar-chart">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;font-weight:500">Đóng góp EBITDAX theo khu vực:</div>
+        <div class="bar-row"><div class="bar-label">Việt Nam (nội địa)</div><div class="bar-track"><div class="bar-fill" style="--w:68%;background:linear-gradient(90deg,var(--blue),#0097E8)"></div></div><div class="bar-val">$462M</div></div>
+        <div class="bar-row"><div class="bar-label">Malaysia (PM3 CAA)</div><div class="bar-track"><div class="bar-fill" style="--w:17%;background:linear-gradient(90deg,var(--green),#00D060)"></div></div><div class="bar-val">$116M</div></div>
+        <div class="bar-row"><div class="bar-label">Algeria</div><div class="bar-track"><div class="bar-fill" style="--w:10%;background:linear-gradient(90deg,var(--gold),#FFC53D)"></div></div><div class="bar-val">$68M</div></div>
+        <div class="bar-row"><div class="bar-label">Các khu vực khác</div><div class="bar-track"><div class="bar-fill" style="--w:5%;background:rgba(255,255,255,0.2)"></div></div><div class="bar-val">$34M</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 6: PHÂN TÍCH RỦI RO ══ -->
+<section class="slide" id="s6">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 06 · Rủi ro</div>
+    <h2 class="slide-title reveal d2">Phân tích <span class="hl-red">Rủi ro</span><br>Danh mục</h2>
+    <div class="icon-boxes reveal d3" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="icon-box">
+        <div class="ico" style="background:rgba(224,64,64,0.15)">📉</div>
+        <h4>Rủi ro Giá dầu</h4>
+        <p>Nhạy cảm: mỗi $10/thùng biến động ảnh hưởng ±$62M EBITDAX. Giá hòa vốn danh mục: $42/thùng (Brent).</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico gold-ico">⚖️</div>
+        <h4>Rủi ro Địa chính trị</h4>
+        <p>Algeria và Cuba chiếm 12% NAV. Áp dụng chính sách phòng ngừa tỷ giá và bảo hiểm chính trị MIGA.</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico" style="background:rgba(0,168,168,0.15)">⚙️</div>
+        <h4>Rủi ro Vận hành</h4>
+        <p>3 mỏ vào giai đoạn suy giảm tự nhiên trên 15%/năm. Cần tái đầu tư IOR/EOR trong 2025–2026.</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico green-ico">🌱</div>
+        <h4>Rủi ro ESG</h4>
+        <p>Cường độ phát thải: 18 kgCO₂e/boe. Lộ trình giảm về 14 kgCO₂e/boe vào 2027 theo cam kết Net-Zero.</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:24px;padding:16px 20px;background:rgba(224,64,64,0.08);border:1px solid rgba(224,64,64,0.2);border-radius:12px">
+      <div style="font-size:13px;color:rgba(255,255,255,0.85);line-height:1.7"><span class="hl-red" style="font-weight:600">⚠ Rủi ro trọng tâm 2025:</span> Trễ tiến độ phát triển Lô B – 48/95 (nguy cơ chậm 6–9 tháng) ảnh hưởng đến kế hoạch sản lượng và dòng tiền Q1–Q3/2025.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 7: ĐẦU TƯ & VỐN ══ -->
+<section class="slide" id="s7">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 07 · Vốn đầu tư</div>
+    <h2 class="slide-title reveal d2">Kế hoạch <span class="hl-blue">Đầu tư</span><br>& Phân bổ Vốn</h2>
+    <div class="two-col" style="margin-top:28px">
+      <div>
+        <div class="metric-card reveal d3" style="margin-bottom:16px">
+          <div class="metric-label">Tổng Capex kế hoạch 2025</div>
+          <div class="metric-val hl-blue">$340 <span style="font-size:16px">triệu USD</span></div>
+          <div class="metric-sub">Tăng 12% so với 2024 ($303M)</div>
+        </div>
+        <div class="metric-card green reveal d4" style="margin-bottom:16px">
+          <div class="metric-label">Capex Phát triển (D&P)</div>
+          <div class="metric-val">$218M <span style="font-size:14px">· 64%</span></div>
+          <div class="metric-sub">Tập trung Lô B, Lô 11-2, PM3 CAA</div>
+        </div>
+        <div class="metric-card gold reveal d5">
+          <div class="metric-label">Capex Thăm dò (E&A)</div>
+          <div class="metric-val">$82M <span style="font-size:14px">· 24%</span></div>
+          <div class="metric-sub">Cuba Lô 36 + Algeria 3 giếng mới</div>
+        </div>
+      </div>
+      <div class="reveal d4">
+        <div class="bar-chart">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:16px;font-weight:500">Phân bổ Capex theo dự án 2025:</div>
+          <div class="bar-row"><div class="bar-label">Lô B – 48/95</div><div class="bar-track"><div class="bar-fill" style="--w:38%;background:linear-gradient(90deg,var(--blue),#0097E8)"></div></div><div class="bar-val">$129M</div></div>
+          <div class="bar-row"><div class="bar-label">PM3 CAA</div><div class="bar-track"><div class="bar-fill" style="--w:18%;background:linear-gradient(90deg,var(--green),#00D060)"></div></div><div class="bar-val">$61M</div></div>
+          <div class="bar-row"><div class="bar-label">Lô 11-2</div><div class="bar-track"><div class="bar-fill" style="--w:12%;background:linear-gradient(90deg,var(--teal),#00C8C8)"></div></div><div class="bar-val">$41M</div></div>
+          <div class="bar-row"><div class="bar-label">Cuba Lô 36</div><div class="bar-track"><div class="bar-fill" style="--w:14%;background:linear-gradient(90deg,var(--gold),#FFC53D)"></div></div><div class="bar-val">$48M</div></div>
+          <div class="bar-row"><div class="bar-label">Algeria E&A</div><div class="bar-track"><div class="bar-fill" style="--w:10%;background:rgba(255,255,255,0.25)"></div></div><div class="bar-val">$34M</div></div>
+          <div class="bar-row"><div class="bar-label">IOR/EOR & G&A</div><div class="bar-track"><div class="bar-fill" style="--w:8%;background:rgba(255,255,255,0.15)"></div></div><div class="bar-val">$27M</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 8: CHIẾN LƯỢC ══ -->
+<section class="slide" id="s8">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 08 · Chiến lược</div>
+    <h2 class="slide-title reveal d2">Chiến lược<br><span class="hl-green">Tăng trưởng</span> 2025–2030</h2>
+    <div class="icon-boxes reveal d3" style="margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="icon-box">
+        <div class="ico">🔬</div>
+        <h4>Tối ưu hóa Tài sản Hiện hữu</h4>
+        <p>Ứng dụng IOR/EOR tại 4 mỏ cốt lõi. Mục tiêu tăng hệ số thu hồi từ 28% lên 35% vào 2028.</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico green-ico">🚀</div>
+        <h4>Thúc đẩy Dự án Phát triển</h4>
+        <p>Ưu tiên First Oil Lô B – 48/95 vào Q4/2025. Gia tăng sản lượng mục tiêu 50,000 boe/ngày vào 2027.</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico gold-ico">🌐</div>
+        <h4>Mở rộng Quốc tế Có chọn lọc</h4>
+        <p>Tiếp tục đánh giá M&A tại Đông Nam Á và châu Phi. Ngưỡng IRR tối thiểu 15% (danh nghĩa, $80/bbl).</p>
+      </div>
+      <div class="icon-box">
+        <div class="ico" style="background:rgba(0,168,168,0.15)">♻️</div>
+        <h4>Chuyển đổi ESG & Năng lượng</h4>
+        <p>Giảm flaring xuống 0 vào 2026. Thí điểm thu hồi CO₂ địa chất tại 2 mỏ. Tích hợp tái tạo vào vận hành.</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:24px;display:flex;gap:24px;flex-wrap:wrap">
+      <div style="padding:16px 22px;background:rgba(0,176,80,0.1);border:1px solid rgba(0,176,80,0.25);border-radius:12px;flex:1;min-width:200px">
+        <div style="font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Mục tiêu 2027</div>
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700">50,000 boe/ngày</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">Sản lượng đỉnh giai đoạn 2025–2030</div>
+      </div>
+      <div style="padding:16px 22px;background:rgba(0,131,199,0.1);border:1px solid rgba(0,131,199,0.25);border-radius:12px;flex:1;min-width:200px">
+        <div style="font-size:11px;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Tăng trưởng NPV</div>
+        <div style="font-family:'Sora',sans-serif;font-size:22px;font-weight:700">+$480M</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px">NPV gia tăng từ danh mục đang phát triển</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 9: LỘ TRÌNH ══ -->
+<section class="slide" id="s9">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content">
+    <div class="eyebrow reveal d1">Slide 09 · Lộ trình</div>
+    <h2 class="slide-title reveal d2">Lộ trình <span class="hl-blue">Thực hiện</span><br>2024–2027</h2>
+    <div class="two-col" style="margin-top:32px;gap:48px">
+      <div>
+        <div class="timeline reveal d3">
+          <div class="tl-item done">
+            <div class="tl-year">Q3–Q4 2024</div>
+            <div class="tl-text">Hoàn thiện FDP Lô B – 48/95 · Ký kết hợp đồng EPC giàn nén khí · Thẩm định thêm 2 lô tiềm năng tại Đông Nam Á</div>
+          </div>
+          <div class="tl-item done">
+            <div class="tl-year">Q1–Q2 2025</div>
+            <div class="tl-text">Khoan 8 giếng phát triển Lô B · Triển khai IOR Phase 1 tại PM3 CAA · Khoan thẩm lượng Cuba Lô 36 (2 giếng)</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">Q3–Q4 2025</div>
+            <div class="tl-text"><strong style="color:var(--green)">First Gas Lô B – 48/95</strong> · Quyết định FID dự án M&A quốc tế mới · Đánh giá kết quả thẩm lượng Algeria</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-year">2026–2027</div>
+            <div class="tl-text">Plateau sản lượng Lô B 8,200 boe/ngày · EOR Phase 1 Stah (Algeria) · Mục tiêu tổng sản lượng 50,000 boe/ngày vào Q4/2027</div>
+          </div>
+        </div>
+      </div>
+      <div class="reveal d4">
+        <div style="margin-bottom:16px">
+          <div style="font-size:13px;color:var(--muted);margin-bottom:10px;font-weight:500">Tiến độ mục tiêu sản lượng:</div>
+          <div class="bar-chart" style="margin-top:0">
+            <div class="bar-row"><div class="bar-label" style="width:80px">2024 (TT)</div><div class="bar-track"><div class="bar-fill" style="--w:77%;background:linear-gradient(90deg,var(--blue),#0097E8)"></div></div><div class="bar-val" style="font-size:11px">38.5K</div></div>
+            <div class="bar-row"><div class="bar-label" style="width:80px">2025 (KH)</div><div class="bar-track"><div class="bar-fill" style="--w:85%;background:linear-gradient(90deg,var(--teal),#00C8C8)"></div></div><div class="bar-val" style="font-size:11px">42.5K</div></div>
+            <div class="bar-row"><div class="bar-label" style="width:80px">2026 (KH)</div><div class="bar-track"><div class="bar-fill" style="--w:92%;background:linear-gradient(90deg,var(--green),#00D060)"></div></div><div class="bar-val" style="font-size:11px">46.0K</div></div>
+            <div class="bar-row"><div class="bar-label" style="width:80px">2027 (KH)</div><div class="bar-track"><div class="bar-fill" style="--w:100%;background:linear-gradient(90deg,var(--gold),#FFC53D)"></div></div><div class="bar-val" style="font-size:11px">50.0K</div></div>
+          </div>
+        </div>
+        <div class="metric-card" style="background:rgba(0,176,80,0.08);border-color:rgba(0,176,80,0.2)">
+          <div class="metric-label">Tỷ lệ hoàn thành mục tiêu 2024</div>
+          <div class="metric-val">96.3<span style="font-size:18px">%</span></div>
+          <div class="metric-sub">17/24 KPI chính đạt hoặc vượt kế hoạch</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SLIDE 10: KẾT LUẬN ══ -->
+<section class="slide" id="s10">
+  <div class="slide-bg"><div class="slide-grid"></div><div class="orb orb1"></div><div class="orb orb2"></div></div>
+  <div class="slide-logo" aria-hidden="true">
+    <svg viewBox="0 0 180 44" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="20" cy="22" r="17" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1.2"/>
+      <path d="M20 8 C17 13,12 17,14 22 C15 25.5,17.5 28,20 29 C22.5 28,25 25.5,26 22 C28 17,23 13,20 8Z" fill="rgba(0,131,199,0.7)"/>
+      <path d="M20 13 C18.5 17,16 19,17 22 C17.5 24,18.5 25.5,20 26 C21.5 25.5,22.5 24,23 22 C24 19,21.5 17,20 13Z" fill="rgba(0,176,80,0.85)"/>
+      <path d="M20 17 C19.5 19,18.5 20.5,19.2 22 C19.5 23,20 23.5,20 23.5 C20 23.5,20.5 23,20.8 22 C21.5 20.5,20.5 19,20 17Z" fill="rgba(255,255,255,0.9)"/>
+      <text x="44" y="17" font-family="'Sora',sans-serif" font-size="13" font-weight="700" fill="rgba(255,255,255,0.75)" letter-spacing=".8">PVEP</text>
+      <text x="44" y="29" font-family="'Be Vietnam Pro',system-ui,sans-serif" font-size="8" font-weight="400" fill="rgba(255,255,255,0.4)" letter-spacing=".3">PetroVietnam Exploration Production</text>
+    </svg>
+  </div>
+  <div class="slide-content" style="max-width:860px">
+    <div class="eyebrow reveal d1">Slide 10 · Kết luận</div>
+    <h2 class="slide-title reveal d2" style="max-width:620px">Kết luận &<br><span class="hl-green">Khuyến nghị</span><br>Lãnh đạo</h2>
+    <div class="reveal d3" style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">
+      <div style="padding:20px 22px;background:rgba(0,131,199,0.1);border:1px solid rgba(0,131,199,0.2);border-radius:14px">
+        <div style="font-size:11px;color:var(--blue);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">① Duy trì ưu tiên</div>
+        <p style="font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.85)">Tập trung Capex vào Lô B – 48/95 và PM3 CAA – hai tài sản tạo ra 55% EBITDAX với IRR cao nhất danh mục.</p>
+      </div>
+      <div style="padding:20px 22px;background:rgba(0,176,80,0.1);border:1px solid rgba(0,176,80,0.2);border-radius:14px">
+        <div style="font-size:11px;color:var(--green);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">② Hành động cấp bách</div>
+        <p style="font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.85)">Phê duyệt ngân sách bổ sung $18M cho EPC Lô B để xử lý rủi ro tiến độ, đảm bảo First Gas Q4/2025.</p>
+      </div>
+      <div style="padding:20px 22px;background:rgba(245,166,35,0.08);border:1px solid rgba(245,166,35,0.2);border-radius:14px">
+        <div style="font-size:11px;color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">③ Xem xét chiến lược</div>
+        <p style="font-size:13.5px;line-height:1.65;color:rgba(255,255,255,0.85)">Đánh giá thoái vốn có chọn lọc khỏi 2–3 tài sản nhỏ hiệu quả thấp để tái phân bổ cho dự án tăng trưởng cao hơn.</p>
+      </div>
+    </div>
+    <div class="reveal d5" style="margin-top:32px;padding:20px 24px;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:14px;display:flex;align-items:center;gap:20px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">Tóm tắt đánh giá danh mục</div>
+        <div style="font-size:15px;color:#fff;line-height:1.6">Danh mục Upstream PVEP ở trạng thái <span class="hl-green" style="font-weight:600">tốt</span> với nền tảng tài sản vững chắc, dòng tiền dương và pipeline dự án đủ để đạt mục tiêu sản lượng 2027. Rủi ro chính cần giám sát chặt: tiến độ Lô B và biến động giá dầu.</div>
+      </div>
+      <div style="text-align:center;flex-shrink:0">
+        <div style="font-family:'Sora',sans-serif;font-size:48px;font-weight:800;color:var(--green);line-height:1">B+</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:4px">Xếp hạng Danh mục</div>
+      </div>
+    </div>
+    <div class="reveal d6" style="margin-top:24px;display:flex;gap:12px;flex-wrap:wrap">
+      <div class="caption">Báo cáo chuẩn bị bởi: Ban Quản lý Danh mục & Chiến lược · PVEP · Tháng 12/2024 · Tài liệu Nội bộ – Bảo mật</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+const SLIDE_IDS=['s1','s2','s3','s4','s5','s6','s7','s8','s9','s10'];
+const wrap=document.getElementById('slides-wrap');
+const navLinks=document.querySelectorAll('.nav-link');
+const progressBar=document.getElementById('nav-progress-bar');
+
+function setActive(id){
+  navLinks.forEach(a=>{
+    const href=a.getAttribute('href');
+    a.classList.toggle('active',href==='#'+id);
+  });
+  const idx=SLIDE_IDS.indexOf(id);
+  const pct=Math.round((idx+1)/SLIDE_IDS.length*100);
+  progressBar.style.width=pct+'%';
+}
+
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      setActive(e.target.id);
+    }
+  });
+},{root:wrap,threshold:0.5});
+
+document.querySelectorAll('.slide').forEach(s=>io.observe(s));
+
+navLinks.forEach(a=>{
+  a.addEventListener('click',e=>{
+    e.preventDefault();
+    const target=document.querySelector(a.getAttribute('href'));
+    if(target) target.scrollIntoView({behavior:'smooth'});
+    if(window.innerWidth<=900) document.getElementById('nav').classList.remove('open');
+  });
+});
+
+// Close nav on outside click (mobile)
+wrap.addEventListener('click',()=>{
+  if(window.innerWidth<=900) document.getElementById('nav').classList.remove('open');
+});
+</script>
+</body>
+</html>
